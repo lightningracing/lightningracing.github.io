@@ -210,12 +210,12 @@ Object.defineProperty(Element.prototype,'ui',{set(v){this.innerHTML=T(v)}});Obje
 document.documentElement.lang=EN?'en':'tr';
 // Arka plan müziği (özgün beste). Kapalı gelir, tercih cihazda saklanır, uygulama arka plana geçince susar.
 let mz=false;try{mz=localStorage.getItem('muzik')==='1'}catch(e){}
-const MZ={c:null,g:null,s:null,p:null,T:61.71429};
+const MZ={c:null,g:null,s:null,p:null,T:69.81819};
 function mzPlay(){if(!mz)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
  if(!MZ.c){MZ.c=new A();MZ.g=MZ.c.createGain();MZ.g.gain.value=0;MZ.g.connect(MZ.c.destination)}
  if(!document.hidden&&MZ.c.state!=='running')MZ.c.resume().catch(()=>{});if(MZ.s)return;
- MZ.p??=fetch('muzik.mp3').then(r=>{if(!r.ok)throw r;return r.arrayBuffer()}).then(b=>MZ.c.decodeAudioData(b));
- MZ.p.then(b=>{if(!mz||MZ.s)return;const s=MZ.s=MZ.c.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.5;s.loopEnd=.5+MZ.T;s.connect(MZ.g);s.start(0,.5);mzVol(.3,1.2)}).catch(()=>{MZ.p=null;if(!mz)return;mz=false;draw();toast('⟦Müzik yüklenemedi, tekrar dene⟧')})}
+ MZ.p??=fetch('muzik2.mp3').then(r=>{if(!r.ok)throw r;return r.arrayBuffer()}).then(b=>MZ.c.decodeAudioData(b));
+ MZ.p.then(b=>{if(!mz||MZ.s)return;const s=MZ.s=MZ.c.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.5;s.loopEnd=.5+MZ.T;s.connect(MZ.g);s.start(0,.5);mzVol(.34,1.2)}).catch(()=>{MZ.p=null;if(!mz)return;mz=false;draw();toast('⟦Müzik yüklenemedi, tekrar dene⟧')})}
 const mzVol=(v,t)=>{const g=MZ.g.gain,n=MZ.c.currentTime;g.cancelScheduledValues(n);g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(v,n+t)};
 function mzSet(v){mz=v;try{localStorage.setItem('muzik',v?'1':'0')}catch(e){}if(v)mzPlay();else if(MZ.s){const s=MZ.s;MZ.s=null;mzVol(0,.3);s.stop(MZ.c.currentTime+.35)}}
 document.addEventListener('visibilitychange',()=>{if(!MZ.c)return;if(document.hidden)MZ.c.suspend().catch(()=>{});else mzPlay()});
